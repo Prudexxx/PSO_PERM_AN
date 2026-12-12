@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Подкомитет Связи с Общественностью</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-color: #f5fbdf;
+            --text-color: #3dacaa;
+            --subtitle-color: #ec4b2f;
+            --accent-color: #4a69bd;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+            min-height: 100vh;
+            width: 100%;
+            scroll-behavior: smooth;
+        }
+
+        /* Заставка */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: opacity 1s ease, visibility 1s ease;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        #splash-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .splash-content {
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .splash-logo img {
+            max-width: 100%;
+            height: auto;
+            max-height: 180px;
+            cursor: pointer;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            filter: drop-shadow(0 5px 15px rgba(61, 172, 170, 0.2));
+        }
+        .splash-logo img:hover { transform: scale(1.05); }
+
+        .splash-title {
+            color: var(--text-color);
+            font-size: 2rem;
+            margin: 25px 0 15px;
+            font-weight: 700;
+        }
+
+        .survey-title {
+            color: var(--subtitle-color);
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .survey-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .survey-item {
+            background: rgba(61, 172, 170, 0.08);
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid rgba(61, 172, 170, 0.2);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .survey-item:hover {
+            background: rgba(61, 172, 170, 0.15);
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(61, 172, 170, 0.15);
+        }
+
+        .survey-item.selected {
+            background: rgba(236, 75, 47, 0.15);
+            border-color: var(--subtitle-color);
+        }
+
+        .circle {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--text-color), #2a8c8a);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-right: 15px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: bold;
+            flex-shrink: 0;
+            transition: transform 0.3s ease;
+        }
+        .survey-item:hover .circle { transform: scale(1.1); }
+        .survey-item.selected .circle { background: linear-gradient(135deg, var(--subtitle-color), #d43c28); }
+
+        /* Основной сайт */
+        #main-site {
+            opacity: 0;
+            display: none;
+            width: 100%;
+            overflow-x: hidden;
+            transition: opacity 1s ease;
+        }
+        #main-site.visible {
+            opacity: 1;
+            display: block;
+        }
+
+        /* Шапка */
+        header {
+            background: rgba(245, 251, 223, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 100;
+            padding: 12px 0;
+            border-bottom: 2px solid rgba(61, 172, 170, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo img { max-width: 50px; transition: transform 0.3s ease; }
+        .logo img:hover { transform: scale(1.05); }
+
+        nav ul { display: flex; list-style: none; gap: 25px; }
+        nav a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+            position: relative;
+        }
+        nav a:hover { color: var(--subtitle-color); }
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--subtitle-color);
+            transition: width 0.3s ease;
+        }
+        nav a:hover::after { width: 100%; }
+
+        .mobile-menu-btn {
+            display: none;
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+        }
+
+        /* Герой секция */
+        .hero {
+            padding: 160px 0 100px;
+            background: linear-gradient(rgba(1, 16, 61, 0.7), rgba(30, 55, 153, 0.6)), url('1445.jpg');
+            background-size: cover; 
+            background-position: center;
+            background-attachment: fixed;
+            color: white;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 25px;
+            line-height: 1.6;
+            animation: fadeInUp 0.8s ease 0.2s forwards;
+            opacity: 0;
+        }
+
+        .hero-btn {
+            display: inline-block;
+            background: var(--subtitle-color);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid var(--subtitle-color);
+            animation: fadeInUp 0.8s ease 0.4s forwards;
+            opacity: 0;
+        }
+        .hero-btn:hover {
+            background: transparent;
+            color: white;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(236, 75, 47, 0.4);
+        }
+
+        /* Секции */
+        section { padding: 80px 0; max-width: 1200px; margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2.2rem;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            position: relative;
+            font-weight: 700;
+        }
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: var(--subtitle-color);
+            border-radius: 2px;
+        }
+
+        .section-subtitle {
+            color: var(--subtitle-color);
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        /* О нас */
+        .about-text p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            color: #4a6a6a;
+        }
+        .about-image {
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: transform 0.4s ease;
+            margin: 30px auto;
+            max-width: 800px;
+        }
+        .about-image:hover { transform: translateY(-5px); }
+        .about-image img { width: 100%; height: auto; display: block; }
+
+        /* Услуги (Служения) */
+        .services { background: rgba(61, 172, 170, 0.04); border-radius: 30px; margin-top: 40px; margin-bottom: 40px; max-width: 100%; }
+        .services .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        .filter-controls { margin: 30px 0; text-align: center; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; }
+        .filter-btn {
+            background-color: var(--text-color);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .filter-btn:hover { background-color: #2a8c8a; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(61, 172, 170, 0.3); }
+        .filter-btn.active-filter { background-color: var(--subtitle-color); }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .service-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-align: center;
+            border-top: 5px solid var(--text-color);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        .service-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(61, 172, 170, 0.15);
+            border-top-color: var(--subtitle-color);
+        }
+        .service-card.hidden { display: none; }
+        
+        .vacancy-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            z-index: 2;
+        }
+        .vacancy-badge.vacant { background: rgba(76, 175, 80, 0.15); color: #2e7d32; }
+        .vacancy-badge.occupied { background: rgba(236, 75, 47, 0.15); color: var(--subtitle-color); }
+
+        /* Кнопка редактирования на карточке (видна только админу) */
+        .card-edit-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .card-edit-btn:hover {
+            background: #3a56a0;
+            transform: scale(1.05);
+        }
+
+        .service-icon { font-size: 2.5rem; color: var(--subtitle-color); margin-bottom: 20px; transition: transform 0.3s ease; }
+        .service-card:hover .service-icon { transform: scale(1.1) rotate(5deg); }
+
+        .service-card h3 { font-size: 1.25rem; margin-bottom: 20px; color: #2c3e50; font-weight: 700; min-height: 60px; display: flex; align-items: center; justify-content: center; }
+
+        .service-details {
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            text-align: left;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease, opacity 0.5s ease, margin 0.5s ease;
+            opacity: 0;
+            margin-top: 0;
+        }
+        .service-details.visible {
+            max-height: 1000px;
+            opacity: 1;
+            margin-top: 15px;
+        }
+
+        .details-btn {
+            background: var(--text-color);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: auto;
+            align-self: center;
+        }
+        .details-btn:hover { background: var(--subtitle-color); transform: translateY(-2px); }
+        .details-btn.active { background: var(--subtitle-color); }
+
+        /* Контакты */
+        .contacts { background: var(--text-color); color: white; max-width: 100%; border-radius: 30px 30px 0 0; margin-top: 60px; padding-bottom: 40px; }
+        .contacts .section-title { color: white; }
+        .contacts .section-title::after { background: var(--subtitle-color); }
+        .contacts .section-subtitle { color: rgba(255,255,255,0.8); }
+
+        .contact-content { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; margin-top: 40px; }
+        .contact-info div { margin-bottom: 20px; display: flex; align-items: flex-start; gap: 15px; font-size: 1.05rem; line-height: 1.5; }
+        .contact-info i { font-size: 1.3rem; color: var(--subtitle-color); margin-top: 3px; }
+        
+        .contact-form iframe { width: 100%; height: 350px; border: none; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+
+        /* Футер */
+        footer { background: #2a8c8a; color: white; padding: 40px 0 20px; text-align: center; }
+        .footer-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .social-links { display: flex; flex-direction: column; gap: 12px; margin: 25px 0; align-items: center; }
+        .social-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.1);
+        }
+        .social-links a:hover { background: var(--subtitle-color); transform: translateX(5px); }
+        .copyright { margin-top: 20px; color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; }
+
+        /* ==============================================
+           АДМИН ПАНЕЛЬ И МОДАЛКИ
+           ============================================== */
+        .central-wrapper { display: flex; flex-direction: column; align-items: center; margin: 40px auto; max-width: 500px; }
+        
+        .lock-button {
+            background: linear-gradient(135deg, var(--text-color), #2a8c8a);
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(61, 172, 170, 0.3);
+            transition: all 0.3s ease;
+        }
+        .lock-button:hover { transform: scale(1.1) rotate(-10deg); box-shadow: 0 12px 25px rgba(61, 172, 170, 0.4); }
+        .lock-svg { width: 35px; height: 35px; fill: white; }
+
+        .info-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 25px;
+            width: 100%;
+            text-align: center;
+            display: none;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.1);
+            border: 2px solid var(--text-color);
+            margin-top: 20px;
+            animation: fadeInUp 0.4s ease;
+        }
+        .info-panel.visible { display: block; }
+        .info-title { font-size: 1.4rem; color: var(--text-color); margin-bottom: 20px; font-weight: 700; }
+
+        .admin-btn {
+            background: var(--text-color);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 6px;
+            color: white;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+        .admin-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(61, 172, 170, 0.3); }
+        .admin-btn.danger { background: var(--subtitle-color); }
+        .admin-btn.success { background: #4CAF50; }
+        .admin-btn.secondary { background: #95a5a6; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 5000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; opacity: 1; }
+
+        .modal-card {
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            width: 90%;
+            max-width: 550px;
+            border: 2px solid var(--text-color);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        .modal-card h3 { color: var(--text-color); font-size: 1.5rem; margin-bottom: 20px; text-align: center; font-weight: 700; }
+        .modal-card label { color: #555; font-weight: 600; display: block; margin-top: 15px; margin-bottom: 6px; font-size: 0.9rem; }
+        .modal-card input, .modal-card textarea {
+            width: 100%; padding: 12px 16px;
+            background: #f8f9fa; border: 2px solid #e0e0e0;
+            border-radius: 12px; color: #333; font-size: 1rem;
+            transition: all 0.2s ease; font-family: 'Montserrat', sans-serif;
+        }
+        .modal-card input:focus, .modal-card textarea:focus {
+            border-color: var(--text-color); outline: none; background: white;
+        }
+        .modal-card textarea { min-height: 150px; resize: vertical; }
+
+        .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 25px; }
+        .modal-actions .admin-btn { padding: 10px 20px; margin: 0; }
+
+        .checkbox-wrapper { display: flex; align-items: center; gap: 10px; margin-top: 15px; cursor: pointer; }
+        .checkbox-wrapper input { width: 20px; height: 20px; cursor: pointer; accent-color: var(--subtitle-color); }
+
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: #333; color: white; padding: 14px 28px; border-radius: 50px;
+            z-index: 9999; font-weight: 600; opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+        .toast.success { background: #4CAF50; }
+        .toast.error { background: var(--subtitle-color); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-btn { display: flex; }
+            nav ul {
+                position: fixed; top: 70px; left: -100%; width: 100%; height: calc(100vh - 70px);
+                background: var(--bg-color); flex-direction: column; align-items: center;
+                justify-content: flex-start; padding-top: 40px; transition: left 0.4s ease; z-index: 99;
+            }
+            nav ul.active { left: 0; }
+            nav li { margin: 15px 0; }
+            .hero h1 { font-size: 2rem; }
+            .services-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Заставка с опросом -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="splash-logo">
+                <img src="PSO.PNG" alt="Логотип ПСО">
+            </div>
+            <h1 class="splash-title">Подкомитет связи с общественностью</h1>
+            <h2 class="survey-title">Знаете ли вы, чем занимается Подкомитет Связи с Общественностью?</h2>
+            <div class="survey-container">
+                <div class="survey-item" data-question="1"><div class="circle">1</div><div class="survey-question">Слышал, но не вникал</div></div>
+                <div class="survey-item" data-question="2"><div class="circle">2</div><div class="survey-question">Знаю все о подкомитете</div></div>
+                <div class="survey-item" data-question="3"><div class="circle">3</div><div class="survey-question">Нет, не знал</div></div>
+                <div class="survey-item" data-question="4"><div class="circle">4</div><div class="survey-question">Я новичок</div></div>
+            </div>
+            <p style="color: var(--text-color); font-size: 0.9rem; margin-top: 20px; opacity: 0.8;">Ваш ответ очень поможет нам. Пожалуйста, выберите один из вариантов.</p>
+        </div>
+    </div>
+
+    <!-- Основной сайт -->
+    <div id="main-site">
+        <header>
+            <div class="header-content">
+                <div class="logo">
+                    <img src="PSO.PNG" alt="Логотип">
+                    <span>ПСО</span>
+                </div>
+                <button class="mobile-menu-btn" id="mobile-menu-btn"><i class="fas fa-bars"></i></button>
+                <nav>
+                    <ul id="nav-menu">
+                        <li><a href="#home">Главная</a></li>
+                        <li><a href="#about">О нас</a></li>
+                        <li><a href="#services">Служения</a></li>
+                        <li><a href="#contacts">Собрания</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <section class="hero" id="home">
+            <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+                <h1>Подкомитет Связи с Общественностью</h1>
+                <p>Объединяем усилия для эффективного взаимодействия с обществом</p>
+                <p>❤️ Добавляйся в рабочий чат и внеси свою историю с дружным коллективом ПСО <br><br>👇</p>
+                <a href="https://t.me/+wQkCGHrwf6IzMmIy" target="_blank" class="hero-btn">❤️ Чат ПСО ❤️</a>
+            </div>
+        </section>
+
+        <section id="about">
+            <h2 class="section-title">О нашем подкомитете</h2>
+            <h3 class="section-subtitle">Подкомитет Связи с Общественностью</h3>
+            <div class="about-text">
+                <p>⚡ Связи с общественностью в АН – это деятельность, направленная на установление взаимоотношений с обществом, информирование общественности о целях и задачах АН, формирование в обществе позитивного образа АН.</p>
+                <p>⚡ Основной целью работы Подкомитета СО является информирование общественности о существовании и деятельности сообщества «Анонимные наркоманы», предоставление достоверной и объективной информации о нём.</p>
+                <p>⚡ Подкомитет СО и его служащие в своей деятельности руководствуются 12 традициями и 12 концепциями АН.</p>
+                
+                <h3 class="section-subtitle" style="margin-top: 40px;">Цели СО:</h3>
+                <p>✅ Помочь тем зависимым, которые все еще страдают, найти АН<br>
+                ✅ Развивать отношения с профессионалами, основываясь на сотрудничестве<br>
+                ✅ Повысить уровень осведомленности членов АН о той роли, которую они играют в формировании общественного мнения<br>
+                ✅ Сделать понятной ту роль, которую АН играет в обществе</p>
+
+                <div class="about-image"><img src="PSO.PNG" alt="ПСО"></div>
+
+                <h3 class="section-subtitle">Основные направления деятельности:</h3>
+                <p>🔥 Государственные учреждения: ФСИН, МВД и т.д.<br>
+                🔥 Учреждения здравоохранения: государственные и частные<br>
+                🔥 Религиозные учреждения<br>
+                🔥 Интернет пространство и СМИ<br>
+                🔥 Размещение информационных материалов об АН</p>
+                
+                <div class="about-image"><img src="Снимок8.PNG" alt="Направления"></div>
+            </div>
+        </section>
+
+        <!-- СЕКЦИЯ СЛУЖЕНИЙ (ДИНАМИЧЕСКАЯ) -->
+        <section class="services" id="services">
+            <div class="container">
+                <h2 class="section-title">Служения</h2>
+                <h3 class="section-subtitle" id="servicesSubtitle">Все служения</h3>
+                
+                <div class="filter-controls">
+                    <button id="filterVacantBtn" class="filter-btn">Показать свободные служения</button>
+                    <button id="showAllBtn" class="filter-btn" style="display: none;">Показать все служения</button>
+                </div>
+                
+                <div class="services-grid" id="servicesGrid">
+                    <!-- Карточки генерируются через JS -->
+                </div>
+            </div>
+
+            <!-- АДМИН ПАНЕЛЬ -->
+            <div class="central-wrapper">
+                <button class="lock-button" id="lockBtn" title="Панель управления">
+                    <svg class="lock-svg" viewBox="0 0 24 24">
+                        <path d="M17 9V7C17 4.23858 14.7614 2 12 2C9.23858 2 7 4.23858 7 7V9H6C4.89543 9 4 9.89543 4 11V19C4 20.1046 4.89543 21 6 21H18C19.1046 21 20 20.1046 20 19V11C20 9.89543 19.1046 9 18 9H17ZM9 7C9 5.34315 10.3431 4 12 4C13.6569 4 15 5.34315 15 7V9H9V7Z" />
+                        <path d="M12 14C10.8954 14 10 14.8954 10 16C10 17.1046 10.8954 18 12 18C13.1046 18 14 17.1046 14 16C14 14.8954 13.1046 14 12 14Z" fill="#f5fbdf" />
+                    </svg>
+                </button>
+                
+                <div id="adminPanel" class="info-panel">
+                    <div class="info-title">🗝️ Панель управления служениями</div>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;">
+                        <button class="admin-btn success" id="addServiceBtn">➕ Добавить служение</button>
+                        <button class="admin-btn" id="saveToCloudBtn">☁️ Сохранить в облако</button>
+                        <button class="admin-btn secondary" id="logoutBtn">🔒 Выйти</button>
+                    </div>
+                    <div id="syncStatus" style="margin-top: 15px; font-size: 0.85rem; color: #888;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contacts" id="contacts">
+            <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+                <h2 class="section-title">Собрания</h2>
+                <h3 class="section-subtitle">Собрания проходят один раз в месяц, каждое первое воскресенье месяца</h3>
+                <div class="contact-content">
+                    <div class="contact-info">
+                        <div><i class="fas fa-map-marker-alt"></i><span>г. Пермь, ул. Пушкина, д. 13, вход со стороны памятника (c ул. Сибирской) и со стороны Пушкина</span></div>
+                        <div><i class="fas fa-clock"></i><span>Каждое первое воскресенье месяца в 14:00</span></div>
+                        <div><i class="fas fa-calendar"></i><span>Расписание на 2026 год: 4.01, 1.02, 1.03, 5.04, 3.05, 7.06, 5.07, 2.08, 6.09, 4.10, 1.11, 6.12</span></div>
+                        <a href="https://t.me/+wQkCGHrwf6IzMmIy" target="_blank" class="hero-btn" style="margin-top: 20px; animation: none; opacity: 1;">❤️ Чат ПСО ❤️</a>
+                    </div>
+                    <div class="contact-form">
+                        <h3 style="color: white; margin-bottom: 15px;">Место проведения собраний</h3>
+                        <script type="text/javascript" charset="utf-8" async src="https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A132bdb24a88ad0912f793f7042c3089d6ab77837149adb2d32bc9907e5b05862&amp;width=100%25&amp;height=350&amp;lang=ru_RU&amp;scroll=true"></script>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <div class="footer-content">
+                <div class="logo" style="justify-content: center; color: white; margin-bottom: 15px;">
+                    <img src="PSO.PNG" alt="Логотип" style="max-width: 40px; filter: brightness(0) invert(1);">
+                    <span>Подкомитет Связи с Общественностью</span>
+                </div>
+                <div class="social-links">
+                    <a href="https://t.me/+wQkCGHrwf6IzMmIy" target="_blank">Чат ПСО в Telegram</a>
+                    <a href="https://na-russia.org/online" target="_blank">Онлайн собрания России</a>
+                    <a href="https://clck.ru/YtbBt" target="_blank">YouTube канал</a>
+                    <a href="https://rutube.ru/channel/44965118/" target="_blank">Rutube канал</a>
+                    <a href="https://radio-na.ru/" target="_blank">Радио АН 24/7</a>
+                    <a href="https://t.me/NA_PRM59_bot" target="_blank">Телеграм бот</a>
+                    <a href="https://vk.com/naprm" target="_blank">Вконтакте</a>
+                    <a href="https://na-prm.ru">Сайт АН</a>
+                </div>
+                <div class="copyright">© 2026 Подкомитет Связи с Общественностью. Все права защищены. Пермь, Россия</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- МОДАЛКА ПАРОЛЯ -->
+    <div class="modal-overlay" id="passwordModal">
+        <div class="modal-card" style="max-width: 380px; text-align: center;">
+            <h3>🔒 Введите пароль</h3>
+            <input type="password" id="passwordInput" placeholder="Пароль администратора" style="text-align: center; font-size: 1.2rem; letter-spacing: 2px; margin-top: 10px;">
+            <div id="passwordError" style="color: var(--subtitle-color); margin-top: 10px; font-size: 0.9rem; display: none;">Неверный пароль!</div>
+            <div class="modal-actions" style="justify-content: center; margin-top: 20px;">
+                <button class="admin-btn secondary" id="closePasswordModal">Отмена</button>
+                <button class="admin-btn success" id="submitPassword">Открыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛКА РЕДАКТИРОВАНИЯ СЛУЖЕНИЯ -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-card">
+            <h3 id="editModalTitle">Редактировать служение</h3>
+            <label for="editTitle">Название служения</label>
+            <input type="text" id="editTitle" placeholder="Например: Председатель ПСО">
+            
+            <label for="editDetails">Обязанности и требования</label>
+            <textarea id="editDetails" placeholder="Опишите обязанности и требования..."></textarea>
+            
+            <label class="checkbox-wrapper">
+                <input type="checkbox" id="editVacant">
+                <span>Служение вакантно (свободно)</span>
+            </label>
+
+            <div class="modal-actions">
+                <button class="admin-btn danger" id="deleteServiceBtn" style="margin-right: auto; display: none;">🗑️ Удалить</button>
+                <button class="admin-btn secondary" id="cancelEditBtn">Отмена</button>
+                <button class="admin-btn success" id="saveServiceBtn">💾 Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ТОСТ УВЕДОМЛЕНИЙ -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // ==========================================
+        // КОНФИГУРАЦИЯ
+        // ==========================================
+        // const ADMIN_PASSWORD = "0883"; // Поменяйте на свой пароль
+        // const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx9enCE7LLUnP3bzV6FGPR9-CZbf9lpH9qRDzktPZP0o5mDypx1D6DkdfK7-VGD88me/exec"; // ВСТАВЬТЕ СЮДА URL ВАШЕГО GOOGLE APPS SCRIPT
+        
+        // ВСЕ ИСХОДНЫЕ СЛУЖЕНИЯ (15 штук) с возможностью редактирования
+        const DEFAULT_SERVICES = [
+            { id: 1, title: "Председатель ПСО", details: "Обязанности:\nКоординация работы Подкомитета СО и обеспечение его стабильного и эффективного функционирования;\nПроведение рабочих собраний Подкомитета СО;\nСоставление повестки рабочих собраний;\nКонтроль за соблюдением 12 традиций и 12 концепций АН;\nПривлечение новых служащих;\nКонтроль за выполнением принятых решений;\nПредоставление отчёта о деятельности на собрании МКО «АН Пермь»;\nУчастие в рабочем собрании Регионального ПСО УрЗС;\nПоддержание контакта с комитетами СО в регионе.\n\nТребования к кандидату:\nИметь от 2-х лет чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nРаботать по 12 шагам АН, иметь спонсора;\nСрок служения - 2 года.", vacant: false },
+            { id: 2, title: "Вице-председатель Подкомитета СО", details: "Обязанности:\nУчастие в работе Подкомитета, взаимодействие с председателем;\nИсполнение обязанностей Председателя при его отсутствии;\nИсполнение обязанностей любого должностного лица Подкомитета СО (после согласования);\nПредоставление отчета о своём служении.\n\nТребования к кандидату:\nИметь от 1 года чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nРаботать по 12 шагам АН, иметь спонсора;\nСрок служения - 2 года.", vacant: false },
+            { id: 3, title: "Секретарь Подкомитета СО", details: "Обязанности:\nВедение протокола рабочего собрания, размещение в Google-папках и WhatsApp-группе в течение 5 рабочих дней;\nСоставление, систематизация, хранение и обновление базы данных организаций и учреждений;\nАдминистрирование Google-папки Подкомитета СО;\nСоздание и обновление базы данных всех должностных лиц Подкомитета.\n\nТребования к кандидату:\nИметь от 1 года чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nСрок служения - 1 год.", vacant: false },
+            { id: 4, title: "Пиарщик и HR", details: "Обязанности:\nСоздание флаеров и информационных сообщений о мероприятиях, распространение их в чатах;\nВзаимодействие с участниками МКО, Подкомитетов и групп;\nПредоставление информации о Подкомитете во время объявлений на собраниях групп;\nПоиск и привлечение в служение на Подкомитете участников сообщества.\n\nТребования к кандидату:\nИметь от 3 месяцев чистого времени;\nЗнать 12 традиций и 12 концепций АН;\nИметь смартфон или ПК;\nСрок служения - 6 месяцев.", vacant: false },
+            { id: 5, title: "Координатор по информации и взаимодействию с группами", details: "Обязанности:\nВзаимодействие с представителями групп для получения актуальной информации о собраниях;\nВедение и поддержание списка ПГО и представителей групп;\nСоставление расписания собраний групп, актуализация ежемесячно;\nОтправка расписания в рассылку еженедельно;\nВедение таблицы Расписание АН пермь.\n\nТребования к кандидату:\nИметь от 3 месяцев чистого времени;\nЗнать 12 традиций и 12 концепций АН;\nИметь и знать ПК (Интернет, почта, Google-сервисы);\nСрок служения – 6 месяцев.", vacant: false },
+            { id: 6, title: "Координатор по презентациям на группах", details: "Обязанности:\nУстановление, поддержание и развитие контактов с группами;\nОрганизация и координация презентаций (связь с группой, время, тематика, распределение ответственности);\nПроведение презентации Подкомитета для групп или поручение ведущему из списка волонтеров.\n\nТребования к кандидату:\nИметь от 6 месяцев чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nСрок служения - 1 год.", vacant: true },
+            { id: 7, title: "Координатор проекта «Реклама»", details: "Обязанности:\nИзготовление или организация изготовления макетов и проектов флаеров;\nУстановление, поддержание и развитие контактов с рекламодателями;\nСоставление, систематизация, хранение и обновление базы данных рекламодателей.\n\nТребования к кандидату:\nИметь от 1 года чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nСрок служения - 1 год.", vacant: true },
+            { id: 8, title: "Администратор онлайн-карт", details: "Обязанности:\nСоздание, наполнение и регулярное обновление базы данных о собраниях и группах на онлайн-картах Yandex, Google, 2Гис;\nВзаимодействие с группами по вопросам размещения информации;\nВзаимодействие с технической поддержкой онлайн-карт от имени сообщества.\n\nТребования к кандидату:\nИметь от 1 года чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nСрок служения - 1 год.", vacant: false },
+            { id: 9, title: "Администратор Whatsapp и Telegram рассылки", details: "Обязанности:\nОсуществление Whatsapp-рассылки информации о собраниях и мероприятиях;\nДобавление в рассылку новых участников по запросам;\nВзаимодействие с участниками МКО, Подкомитетов и групп;\nСоблюдение правил Whatsapp-рассылки.\n\nТребования к кандидату:\nИметь от 6 мес чистого времени;\nРабота по программе АН;\nЗнать 12 традиций и 12 концепций АН;\nИметь устройство, поддерживающее Whatsapp и Telegram;\nСрок служения - 1 год.", vacant: false },
+            { id: 10, title: "Волонтер мессенджеров", details: "Обязанности:\nОтветы на вопросы, поступившие на номер телефона в мессенджерах, а также в ВК;\nУчастие в тренингах и семинарах по служению на информационной линии АН;\nВедение таблицы с отчетом по мессенджерам.\n\nТребования к кандидату:\nИметь от 1 года чистого времени;\nРабота по программе АН;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nСрок служения - бессрочно.", vacant: true },
+            { id: 11, title: "Координатор по тренингам", details: "Обязанности:\nУстановление, поддержание и развитие контактов с группами;\nОрганизация и координация тренингов (связь с группой, время, тематика, распределение ответственности);\nПроведение тренингов Подкомитета или поручение ведущему из списка волонтеров.\n\nТребования к кандидату:\nИметь от 6 месяцев чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nСрок служения - 1 год.", vacant: true },
+            { id: 12, title: "Администратор сайта местности", details: "Обязанности:\nСвоевременно обновлять/добавлять расписание групп;\nСледить за работоспособностью сайта;\nСпособствовать устранению багов и недоработок;\nСвоевременно предоставлять статистику по сайту;\nНадежно хранить все доверенные ссылки и пароли;\nПроизводить оплату за доменное имя сайта.\n\nТребования к кандидату:\nИметь от 1,5 лет чистого времени;\nИметь опыт служения в Подкомитете СО;\nЗнать 12 традиций и 12 концепций АН;\nСрок служения - 1 год.", vacant: false },
+            { id: 13, title: "Автор контента группы ВК", details: "Обязанности:\nСоставление контент-плана и согласование с подкомитетом;\nСледить за актуальностью информации на странице АН Пермь ВК;\nОсвещать открытые мероприятия местности АН Пермь;\nПоддерживать взаимодействие со служащими СО и ИЛ.\n\nТребования к кандидату:\nИметь от 1 года чистого времени;\nРаботать по 12 шагам АН;\nЗнать 12 традиций и 12 концепций АН;\nИметь устройство, поддерживающее ВК;\nСрок служения - 1 год.", vacant: false },
+            { id: 14, title: "Администратор Telegram-бота", details: "Обязанности:\nНаполнение бота разделами: «Что такое АН», «Расписание собраний», «Информация для независимых», «Наши контакты», «Мы в интернете»;\nОтветы на вопросы, поступившие в Telegram-бот;\nВзаимодействие с участниками МКО, Подкомитетов и групп;\nСоблюдение правил Telegram-бота.\n\nТребования к кандидату:\nИметь от 6 месяцев чистого времени;\nЗнать 12 традиций и 12 концепций АН;\nИметь устройство, поддерживающее Telegram;\nСрок служения - 1 год.", vacant: false },
+            { id: 15, title: "Ведущий презентаций", details: "Обязанности:\nПроведение презентаций Подкомитета СО на группах местности;\nПодготовка материалов для презентаций;\nВзаимодействие с координатором по презентациям;\nПредоставление отчета о проведенных презентациях.\n\nТребования к кандидату:\nИметь от 6 месяцев чистого времени;\nИметь опыт участия в презентациях;\nЗнать 12 традиций и 12 концепций АН;\nРаботать по 12 шагам АН;\nСрок служения - 1 год.", vacant: true }
+        ];
+
+        let servicesData = [];
+        let isUnlocked = false;
+        let currentEditId = null;
+
+        // ==========================================
+        // ИНИЦИАЛИЗАЦИЯ И ЗАГРУЗКА
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            loadLocalData();
+            renderServices();
+            setupEventListeners();
+            
+            setTimeout(() => {
+                document.getElementById('splash-screen').classList.add('hidden');
+                document.getElementById('main-site').classList.add('visible');
+            }, 2500);
+
+            setTimeout(loadFromCloud, 1000);
+        });
+
+        function loadLocalData() {
+            const saved = localStorage.getItem('pso_services_data');
+            if (saved) {
+                servicesData = JSON.parse(saved);
+            } else {
+                servicesData = JSON.parse(JSON.stringify(DEFAULT_SERVICES));
+                saveLocalData();
+            }
+        }
+
+        function saveLocalData() {
+            localStorage.setItem('pso_services_data', JSON.stringify(servicesData));
+        }
+
+        // ==========================================
+        // РЕНДЕРИНГ СЛУЖЕНИЙ
+        // ==========================================
+        function renderServices() {
+            const grid = document.getElementById('servicesGrid');
+            grid.innerHTML = '';
+
+            servicesData.forEach(service => {
+                const card = document.createElement('div');
+                card.className = 'service-card';
+                card.dataset.vacant = service.vacant;
+                card.dataset.id = service.id;
+
+                const badgeClass = service.vacant ? 'vacant' : 'occupied';
+                const badgeText = service.vacant ? 'Вакантно' : 'Занято';
+
+                // Кнопка редактирования видна ТОЛЬКО если админ разблокировал панель
+                let editButtonHtml = '';
+                if (isUnlocked) {
+                    editButtonHtml = `<button class="card-edit-btn" data-id="${service.id}"><i class="fas fa-pen"></i> Ред.</button>`;
+                }
+
+                card.innerHTML = `
+                    <span class="vacancy-badge ${badgeClass}">${badgeText}</span>
+                    ${editButtonHtml}
+                    <div class="service-icon"><i class="fas fa-tasks"></i></div>
+                    <h3>${service.title}</h3>
+                    <button class="details-btn">Подробнее</button>
+                    <div class="service-details">${service.details.replace(/\n/g, '<br>')}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Делегирование событий для кнопок "Подробнее"
+            grid.querySelectorAll('.details-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const details = this.nextElementSibling;
+                    const isVisible = details.classList.contains('visible');
+                    
+                    grid.querySelectorAll('.service-details.visible').forEach(d => {
+                        d.classList.remove('visible');
+                        d.previousElementSibling.classList.remove('active');
+                        d.previousElementSibling.textContent = 'Подробнее';
+                    });
+
+                    if (!isVisible) {
+                        details.classList.add('visible');
+                        this.classList.add('active');
+                        this.textContent = 'Скрыть';
+                    }
+                });
+            });
+
+            // Делегирование событий для кнопок "Редактировать"
+            grid.querySelectorAll('.card-edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = parseInt(this.dataset.id);
+                    openEditModal(id);
+                });
+            });
+
+            updateFilterButtons();
+        }
+
+        // ==========================================
+        // ФИЛЬТРАЦИЯ
+        // ==========================================
+        function updateFilterButtons() {
+            const vacantBtn = document.getElementById('filterVacantBtn');
+            const allBtn = document.getElementById('showAllBtn');
+            const subtitle = document.getElementById('servicesSubtitle');
+            const cards = document.querySelectorAll('.service-card');
+
+            vacantBtn.onclick = () => {
+                cards.forEach(card => {
+                    card.classList.toggle('hidden', card.dataset.vacant !== 'true');
+                });
+                subtitle.textContent = 'Свободные служения';
+                vacantBtn.style.display = 'none';
+                allBtn.style.display = 'inline-block';
+                allBtn.classList.add('active-filter');
+            };
+
+            allBtn.onclick = () => {
+                cards.forEach(card => card.classList.remove('hidden'));
+                subtitle.textContent = 'Все служения';
+                allBtn.style.display = 'none';
+                vacantBtn.style.display = 'inline-block';
+                vacantBtn.classList.remove('active-filter');
+            };
+        }
+
+        // ==========================================
+        // АДМИН ПАНЕЛЬ И МОДАЛКИ
+        // ==========================================
+        function setupEventListeners() {
+            document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+                document.getElementById('nav-menu').classList.toggle('active');
+            });
+
+            document.getElementById('lockBtn').addEventListener('click', () => {
+                if (isUnlocked) {
+                    document.getElementById('adminPanel').classList.toggle('visible');
+                } else {
+                    document.getElementById('passwordModal').classList.add('active');
+                    document.getElementById('passwordInput').focus();
+                }
+            });
+
+            document.getElementById('submitPassword').addEventListener('click', checkPassword);
+            document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') checkPassword();
+            });
+            document.getElementById('closePasswordModal').addEventListener('click', () => {
+                document.getElementById('passwordModal').classList.remove('active');
+                document.getElementById('passwordError').style.display = 'none';
+            });
+
+            document.getElementById('addServiceBtn').addEventListener('click', () => openEditModal(null));
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                isUnlocked = false;
+                document.getElementById('adminPanel').classList.remove('visible');
+                renderServices(); // Перерисовываем, чтобы убрать кнопки редактирования
+                showToast('Вы вышли из режима редактирования', 'success');
+            });
+            document.getElementById('saveToCloudBtn').addEventListener('click', saveToCloud);
+
+            document.getElementById('cancelEditBtn').addEventListener('click', closeEditModal);
+            document.getElementById('saveServiceBtn').addEventListener('click', saveService);
+            document.getElementById('deleteServiceBtn').addEventListener('click', deleteService);
+
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                        document.getElementById('passwordError').style.display = 'none';
+                    }
+                });
+            });
+
+            document.querySelectorAll('.survey-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    document.querySelectorAll('.survey-item').forEach(i => i.classList.remove('selected'));
+                    this.classList.add('selected');
+                    setTimeout(() => {
+                        document.getElementById('splash-screen').classList.add('hidden');
+                        document.getElementById('main-site').classList.add('visible');
+                    }, 800);
+                });
+            });
+        }
+
+        function checkPassword() {
+            const input = document.getElementById('passwordInput').value;
+            if (input === ADMIN_PASSWORD) {
+                isUnlocked = true;
+                document.getElementById('passwordModal').classList.remove('active');
+                document.getElementById('adminPanel').classList.add('visible');
+                document.getElementById('passwordInput').value = '';
+                renderServices(); // Перерисовываем, чтобы ПОКАЗАТЬ кнопки редактирования на карточках
+                showToast('Добро пожаловать, Администратор!', 'success');
+            } else {
+                document.getElementById('passwordError').style.display = 'block';
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        function openEditModal(id) {
+            currentEditId = id;
+            const modal = document.getElementById('editModal');
+            const titleInput = document.getElementById('editTitle');
+            const detailsInput = document.getElementById('editDetails');
+            const vacantInput = document.getElementById('editVacant');
+            const deleteBtn = document.getElementById('deleteServiceBtn');
+            const modalTitle = document.getElementById('editModalTitle');
+
+            if (id) {
+                const service = servicesData.find(s => s.id === id);
+                if (!service) return;
+                modalTitle.textContent = 'Редактировать служение';
+                titleInput.value = service.title;
+                detailsInput.value = service.details;
+                vacantInput.checked = service.vacant;
+                deleteBtn.style.display = 'block';
+            } else {
+                modalTitle.textContent = 'Добавить новое служение';
+                titleInput.value = '';
+                detailsInput.value = '';
+                vacantInput.checked = true;
+                deleteBtn.style.display = 'none';
+            }
+            modal.classList.add('active');
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            currentEditId = null;
+        }
+
+        function saveService() {
+            const title = document.getElementById('editTitle').value.trim();
+            const details = document.getElementById('editDetails').value.trim();
+            const vacant = document.getElementById('editVacant').checked;
+
+            if (!title || !details) {
+                showToast('Заполните название и описание!', 'error');
+                return;
+            }
+
+            if (currentEditId) {
+                const index = servicesData.findIndex(s => s.id === currentEditId);
+                servicesData[index] = { ...servicesData[index], title, details, vacant };
+                showToast('Служение успешно обновлено!', 'success');
+            } else {
+                const newId = servicesData.length > 0 ? Math.max(...servicesData.map(s => s.id)) + 1 : 1;
+                servicesData.push({ id: newId, title, details, vacant });
+                showToast('Служение добавлено!', 'success');
+            }
+
+            saveLocalData();
+            renderServices();
+            closeEditModal();
+        }
+
+        function deleteService() {
+            if (confirm('Вы уверены, что хотите удалить это служение? Это действие нельзя отменить.')) {
+                servicesData = servicesData.filter(s => s.id !== currentEditId);
+                saveLocalData();
+                renderServices();
+                closeEditModal();
+                showToast('Служение удалено', 'success');
+            }
+        }
+
+        // ==========================================
+        // ОБЛАЧНОЕ СОХРАНЕНИЕ (Google Apps Script)
+        // ==========================================
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast show ${type}`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function saveToCloud() {
+            const statusEl = document.getElementById('syncStatus');
+            statusEl.textContent = '⏳ Сохранение в облако...';
+            
+            const payload = {
+                type: 'pso_services',
+                data: servicesData
+            };
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                mode: 'no-cors',
+                body: JSON.stringify(payload),
+                headers: { 'Content-Type': 'application/json' }
+            }).then(() => {
+                saveLocalData();
+                statusEl.textContent = '✅ Успешно сохранено в облако!';
+                showToast('Данные сохранены в Google Таблицу!', 'success');
+                setTimeout(() => statusEl.textContent = '', 3000);
+            }).catch(err => {
+                statusEl.textContent = '❌ Ошибка сохранения';
+                showToast('Ошибка сети. Данные сохранены только локально.', 'error');
+            });
+        }
+
+        function loadFromCloud() {
+            const callbackName = 'pso_callback_' + Date.now();
+            window[callbackName] = function(response) {
+                delete window[callbackName];
+                const script = document.querySelector(`script[src*="callback=${callbackName}"]`);
+                if (script) document.body.removeChild(script);
+                
+                if (response && response.type === 'pso_services' && response.data && response.data.length > 0) {
+                    servicesData = response.data;
+                    saveLocalData();
+                    renderServices();
+                    showToast('Данные загружены из облака', 'success');
+                }
+            };
+
+            const script = document.createElement('script');
+            script.src = `${SCRIPT_URL}?callback=${callbackName}`;
+            script.onerror = function() {
+                delete window[callbackName];
+                const s = document.querySelector(`script[src*="callback=${callbackName}"]`);
+                if (s) document.body.removeChild(s);
+            };
+            document.body.appendChild(script);
+        }
+    </script>
+    <script src="bot.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+        const ADMIN_PASSWORD = "0883"; // Поменяйте на свой пароль
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx9enCE7LLUnP3bzV6FGPR9-CZbf9lpH9qRDzktPZP0o5mDypx1D6DkdfK7-VGD88me/exec"; // ВСТАВЬТЕ СЮДА URL ВАШЕГО GOOGLE APPS SCRIPT
