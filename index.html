@@ -1081,55 +1081,56 @@
             setTimeout(() => toast.classList.remove('show'), 3000);
         }
 
-        function saveToCloud() {
-            const statusEl = document.getElementById('syncStatus');
-            statusEl.textContent = '⏳ Сохранение в облако...';
-            
-            const payload = {
-                type: 'pso_services',
-                data: servicesData
-            };
+      function setSync(msg, ok) {
+  const el = document.getElementById('syncStatus');
+  if (el) { el.textContent = msg; el.style.color = ok ? '#4CAF50' : '#ec4b2f'; }
+}
 
-            fetch(SCRIPT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                body: JSON.stringify(payload),
-                headers: { 'Content-Type': 'application/json' }
-            }).then(() => {
-                saveLocalData();
-                statusEl.textContent = '✅ Успешно сохранено в облако!';
-                showToast('Данные сохранены в Google Таблицу!', 'success');
-                setTimeout(() => statusEl.textContent = '', 3000);
-            }).catch(err => {
-                statusEl.textContent = '❌ Ошибка сохранения';
-                showToast('Ошибка сети. Данные сохранены только локально.', 'error');
-            });
-        }
+function saveToCloud() {
+  setSync('⏳ Отправка в облако...', true);
+  const payload = { type: 'pso_services', data: servicesData };
+  fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  }).then(() => {
+    saveLocalData();
+    setSync('✅ Отправлено. Сверяем...', true);
+    // контрольная загрузка, чтобы убедиться, что облако приняло данные
+    setTimeout(loadFromCloud, 1200);
+  }).catch(() => {
+    setSync('❌ Ошибка сети, сохранено только локально', false);
+    showToast('Не удалось сохранить в облако', 'error');
+  });
+}
 
-        function loadFromCloud() {
-            const callbackName = 'pso_callback_' + Date.now();
-            window[callbackName] = function(response) {
-                delete window[callbackName];
-                const script = document.querySelector(`script[src*="callback=${callbackName}"]`);
-                if (script) document.body.removeChild(script);
-                
-                if (response && response.type === 'pso_services' && response.data && response.data.length > 0) {
-                    servicesData = response.data;
-                    saveLocalData();
-                    renderServices();
-                    showToast('Данные загружены из облака', 'success');
-                }
-            };
-
-            const script = document.createElement('script');
-            script.src = `${SCRIPT_URL}?callback=${callbackName}`;
-            script.onerror = function() {
-                delete window[callbackName];
-                const s = document.querySelector(`script[src*="callback=${callbackName}"]`);
-                if (s) document.body.removeChild(s);
-            };
-            document.body.appendChild(script);
-        }
+function loadFromCloud(silent) {
+  const callbackName = 'pso_callback_' + Date.now();
+  window[callbackName] = function (response) {
+    delete window[callbackName];
+    const s = document.getElementById(callbackName + '_script');
+    if (s) s.remove();
+    if (response && response.type === 'pso_services' && Array.isArray(response.data) && response.data.length) {
+      servicesData = response.data;
+      saveLocalData();
+      renderServices();
+      setSync('☁️ Данные из облака: ' + servicesData.length + ' служений', true);
+      if (!silent) showToast('Данные загружены из облака', 'success');
+    } else {
+      setSync('ℹ️ В облаке пока пусто — используются локальные данные', false);
+    }
+  };
+  const script = document.createElement('script');
+  script.id = callbackName + '_script';
+  script.src = SCRIPT_URL + '?callback=' + callbackName;
+  script.onerror = function () {
+    delete window[callbackName];
+    script.remove();
+    setSync('❌ Облако недоступно (403/404). Проверьте доступ «Все» в развертывании', false);
+  };
+  document.body.appendChild(script);
+}
     </script>
     <script src="bot.js"></script>
 </body>
